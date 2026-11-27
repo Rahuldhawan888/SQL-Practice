@@ -1,0 +1,156 @@
+-- load database
+use dap37;
+
+-- WHERE Clause
+-- ( Filter the number of rows based on the specific column condition
+-- and set of columns condition
+ 
+ 
+select * from insurance;
+select * from customer_info1;
+select * from ecommerce_orders;
+
+-- Fetch the all medical records for smoker is yes ?
+select * from insurance where smoker ='yes';
+
+-- Count the all medical records for smoker is yes ?
+select count(smoker) from insurance where smoker ='yes';
+select count(*) from insurance where smoker ='yes';
+
+-- Fetch the all medical reports for charges should be greater than 1500 ?
+select * from insurance where charges > 1500;
+select count(*) from insurance where charges > 1500;
+
+-- Fetch the all unique children , but charges should be greater than 50000 ?
+select distinct children from insurance where charges > 50000;
+-- Insight - Chilren 0, 1 and 3 is most impacted on charges more then 50000
+
+ -- Operators  ( Operators is the symbol to used perform the any numerical operation between two or more operands( Values )
+ -- eg .. Amazon , Swiggy , Myntra etc...
+
+ -- I am active user on Amazon  and today buy a product with price 50000
+ -- and amazon give me the discount 400 , so what is total price of my product ?
+
+ -- Arithmetical ( + , - , * , / , % )
+ -- Assignment ( = )
+ -- Comparision ( > , < , >= , <= , != , <> )
+ -- Logical ( And , or , not )
+ -- Special Operators ( in ,not in , between , is , is not , like )
+  
+  select * from insurance ;
+  
+  -- Fetch the all medical reports but not region southeast?
+  select * from insurance where region !='southeast';
+  select count(*) from insurance where region <>'southeast';
+  
+  -- count the all medical reports but not region southwest,northeast,northwest?
+  select count(*) from insurance where region ='southwest';
+  select count(*) from insurance where region ='northeast';
+  select count(*) from insurance where region ='northwest';
+  
+  -- count the all medical records for gender is male iand charges is more than 50000?
+  select * from insurance ;
+  select * from insurance where gender ='femlale' and charges > 50000;
+  select count(*) from insurance where gender ='femlale' and charges > 50000;
+  
+  select * from insurance ;
+  
+  -- fetch / count the all reports or medical data for region is southeast , smoker is yes / no and gendar is male / female 
+  -- fetch
+  select * 
+  from insurance where region = 'southeast'and smoker ='yes' and gender = 'male';
+   select 
+   * from insurance where region = 'southeast'and smoker ='no' and gender = 'male';
+   select 
+   * from insurance where region = 'southeast'and smoker ='yes' and gender = 'female';
+   select 
+   * from insurance where region = 'southeast'and smoker ='no' and gender = 'female';
+   
+   
+   -- count
+   
+   select count(*)
+   from insurance where region = 'southeast'and smoker ='yes' and gender = 'male';
+   select count(*) 
+   from insurance where region = 'southeast'and smoker ='no' and gender = 'male';
+   select count(*) 
+   from insurance where region = 'southeast'and smoker ='yes' and gender = 'female';
+   select count(*) 
+   from insurance where region = 'southeast'and smoker ='no' and gender = 'female';
+   
+   -- decreased 5% medical charges?
+   select *, charges * 0.05 as discount , ( charges - charges * 0.05) as final_charges from insurance ;
+    
+   -- Special Operators ( in ,not in , between , is , is not , like )
+   
+   -- in , not 
+   select * from insurance ;
+   select * from ecommerce_orders;
+
+   -- fetch all records, but not for southeast, northeast in single quary?
+   select * from insurance where region not in ('southeast', 'northeast');
+   
+   -- fetch all order datail but not for country canada and india ?
+   select * from ecommerce_orders where country not in ('canada', 'india'); 
+   
+   -- fetch the all orders datails for category beauty , toys and clothing 
+   select * from ecommerce_orders where category in ('beauty','toys','clothing'); 
+   
+   -- fetch the all orders datails for category beauty , toys and clothing and country canada and india ?
+   select * from ecommerce_orders where category in ('beauty','toys','clothing') and country in ('canada', 'india');
+
+   -- is / not 
+   select * from insurance ;
+   select * from ecommerce_orders;
+   select * from customer_info1;
+   
+   select * from customer_info1 where address = ""; -- check missing / Empty value
+   select * from customer_info1 where address =' '; -- white space value
+
+
+   select * from customer_info1 where address is null;  -- correct
+
+   select * from students where address is not null and email !="";  -- correct
+
+-- Between is a logical opertor used for filter record based on specific range .
+-- BETWEEN is inclusive — it includes both the boundary values.
+   
+-- Fetch the all orders details between 12 january 2025 to October 2025 ?
+   SELECT * from ecommerce_orders WHERE order_date BETWEEN '2025-01-12' and '2025-10-31';
+   
+-- Get the all orders  details for total price must be more than or equal 1000 and less then or equal 1500 ?
+   Select * from ecommerce_orders where total_price between '1000' and '1500';
+   
+   -- Like
+
+-- like
+-- Wild card or searching the pattern
+-- % % for all
+-- _ fixed
+   
+-- Fetch all custorers email which contains . in domain or outlook?
+   select * from customer_info1 where email like '%.com%' or email like '%outlook%';
+   
+-- start with / end wish
+-- Start with s in email columns
+select * from customer_info1 where email like '%s';
+
+-- Email should be start with s or i
+select * from customer_info1 where email like 'r%'or email like'i%';
+
+-- End with .com / .in in email columns
+select * from customer_info1 where email like '%.com'or email like'%.in ';
+
+-- Fetch all videos title , category for title start with
+-- data or Machine ?
+-- Select * from youtube where category like ‘data%’ or ‘machine%’; 
+
+-- _ (fixed )
+-- Fetch all email for scond letter start with b ?
+select * from customers where email like "_b%";
+
+-- Fetch all email for third letter start with t?
+select * from customers where email like "__t%";
+-- Third end with . ?
+select * from customers where email like "%.__";
+

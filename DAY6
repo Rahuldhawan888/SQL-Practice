@@ -1,0 +1,235 @@
+use sql_project;
+use dap37;
+select * from Customers; 
+select * from products; 
+select * from orders; 
+select * from payments; 
+select * from shipping;
+
+
+
+-- Create Employee Table
+
+CREATE TABLE employee (
+    emp_id INT PRIMARY KEY,
+    emp_name VARCHAR(100),
+    department VARCHAR(50),
+    salary DECIMAL(10,2),
+    manager_id INT,
+    hire_date DATE
+);
+-- Step 2: Insert Sample Data
+INSERT INTO employee VALUES
+(101,'Rahul','HR',60000,NULL,'2020-01-10'),
+(102,'Priya','HR',45000,101,'2021-02-15'),
+(103,'Amit','HR',40000,101,'2022-04-10'),
+(104,'Neha','IT',90000,NULL,'2019-03-22'),
+(105,'Karan','IT',70000,104,'2021-06-11'),
+(106,'Riya','IT',65000,104,'2022-08-14'),
+(107,'Ankit','Sales',80000,NULL,'2018-05-18'),
+(108,'Sneha','Sales',50000,107,'2022-09-20'),
+(109,'Vikas','Sales',55000,107,'2023-01-11'),
+(110,'Pooja','Finance',85000,NULL,'2019-07-19'),
+(111,'Arjun','Finance',50000,110,'2021-11-25'),
+(112,'Meena','Finance',52000,110,'2022-12-15');
+
+select * from employee;
+
+-- cross join 
+select *
+from customers as c 
+cross join orders as o
+on o.cusid_id = c.customer_id;
+
+-- full outer join ( union all , union , intersect , except )
+
+-- combined two or more result ,  
+-- it means combined the numbers of row into the final result.
+-- numbers of column must be same in the each result
+
+(select cus_id
+from orders as ord
+left join customers as cus
+on ord.cus_id = cus.customer_id)
+
+union all
+-- union
+-- Intersect
+-- except
+(select cus_id
+from orders as ord
+left join products as p
+on ord.pro_id = p.product_id);
+
+
+(select ord.*
+from orders as ord
+left join customers as cus
+on ord.cus_id = cus.customer_id)
+
+union
+(select ord.*
+from orders as ord
+right join customers as cus
+on ord.cus_id = cus.customer_id);
+
+ --- ................
+ 
+select * from employee;
+select * 
+from employee as e
+left join employee as m
+on e.emp_id = m.manager_id;
+ 
+select * 
+from employee as e
+left join employee as m
+on e.manager_id = m.emp_id;
+
+-- Display every employee with their manager name.
+select e.emp_name as employee , m.emp_name as managers
+from employee as e
+left join employee as m 
+on e.emp_id = m.manager_id;
+
+-- Display only employees who have managers.
+select e.emp_name as employee , m.emp_name as managers
+from employee as e
+left join employee as m
+on e.manager_id = m.emp_id;
+
+-- Display all managers.
+select e.emp_name as employee , m.emp_name as managers
+from employee as e
+left join employee as m
+on e.manager_id = m.emp_id
+where m.emp_id is null;
+
+-- Count employees under each manager. 
+select e.manager_id , m.emp_name ,count(e.emp_id)
+from employee as e
+left join employee as m
+on e.manager_id = m.emp_id
+group by e.manager_id , m.emp_id;
+
+-- Find the Employees who earn more than their Manager ?
+select *
+from employee as e
+left join employee as m 
+on m.emp_id = e.manager_id 
+where m.salary > e.salary;
+
+
+-- create view ( virtual table ) 
+-- view ( virtual table ) for summary of the query results 
+
+create or replace view summery_detials as (
+     SELECT
+    c.customer_name,
+    p.product_name,
+    o.order_id,
+    o.order_date,
+    o.quantity,
+    o.total_amount,
+    o.order_status,
+    pay.payment_method,
+    pay.payment_status,
+    s.shipping_company,
+    s.tracking_number,
+    s.shipping_status
+FROM orders o
+
+LEFT JOIN customers c
+    ON o.cus_id = c.customer_id
+
+LEFT JOIN products p
+    ON o.pro_id = p.product_id
+
+LEFT JOIN payments pay
+    ON o.order_id = pay.order_id
+
+LEFT JOIN shipping s
+    ON o.order_id = s.order_id  
+    
+    );
+    select * from summery_detials;
+
+-- .............
+
+     SELECT
+    o.order_id,
+    c.customer_name,
+    p.product_name,
+    o.total_amount AS order_amount,
+    pay.amount AS payment_amount,
+    pay.payment_status,
+    s.shipping_company,
+    s.shipping_status,
+    
+    case 
+    when pay.payment_id is null
+    then 'no payment'
+    when pay.payment_status = 'panding'
+    then 'payment pending'
+    when pay.payment_status = 'refunded'
+    then 'refunded'
+    when s.shipping_id is null
+    then 'no shipping'
+    when s.shipping_status <> 'delivered'
+    then 'delivery panding'
+    else 'order healthy'
+    end as order_health
+FROM orders o
+LEFT JOIN customers c
+    ON o.cus_id = c.customer_id
+LEFT JOIN products p
+    ON o.pro_id = p.product_id
+LEFT JOIN payments pay
+    ON o.order_id = pay.order_id
+LEFT JOIN shipping s
+    ON o.order_id = s.order_id;
+    
+    
+    
+select count(distinct o.cus_id ) as total_customer ,
+count(distinct p.product_id) as total_products, 
+count(distinct o.order_id) as total_orders , 
+sum(total_amount) as revanue , 
+avg(total_amount) as average 
+    FROM orders o
+LEFT JOIN customers c
+    ON o.cus_id = c.customer_id
+LEFT JOIN products p
+    ON o.pro_id = p.product_id
+LEFT JOIN payments pay
+    ON o.order_id = pay.order_id
+LEFT JOIN shipping s
+    ON o.order_id = s.order_id;
+    
+    
+
+    -- find the second highest revenue customers ?
+    select max(total_amount) from orders where total_amount < (
+select max(total_amount) from orders 
+);
+    
+    select * from customers where customer_id =(
+    select cus_id from orders order by total_amount limit 1 offset 1);
+    
+    
+    -- find the third highest of thr total amount 
+    
+    
+    -- Comman table expression ( CTE )
+
+with second_highest as (
+select max(total_amount) from orders where total_amount <  
+( select max(total_amount) from orders)
+)
+
+select max(total_amount) from orders where total_amount < (
+select * from second_highest
+);
+
+    
+    
